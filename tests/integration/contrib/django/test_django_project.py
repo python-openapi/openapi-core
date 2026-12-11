@@ -18,7 +18,8 @@ class BaseTestDjangoProject:
         return str(api_key_bytes_enc, "utf8")
 
     @pytest.fixture(autouse=True, scope="module")
-    def django_setup(self):
+    @classmethod
+    def django_setup(cls):
         directory = os.path.abspath(os.path.dirname(__file__))
         django_project_dir = os.path.join(directory, "data/v3.0")
         sys.path.insert(0, django_project_dir)

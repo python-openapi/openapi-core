@@ -129,6 +129,7 @@ addopts = """
 --cov-report=xml
 """
 asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
     "error",
     # falcon.media.handlers uses cgi to parse data
