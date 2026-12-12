@@ -34,6 +34,14 @@ test-cleanup: test-cache-cleanup reports-cleanup
 docs-html:
 	python -m mkdocs build --clean --site-dir docs_build --config-file mkdocs.yml
 
+docs-pagefind: docs-html
+	@npx --yes pagefind --site docs_build
+
+docs-manifest:
+	@cp docs/manifest.json docs_build/manifest.json
+
+docs-publish: docs-html docs-pagefind docs-manifest
+
 docs-cleanup:
 	@rm -rf docs_build
 
@@ -41,3 +49,6 @@ cleanup: dist-cleanup test-cleanup
 
 bench-paths:
 	@PYTHONHASHSEED=0 python tests/benchmarks/bench_paths.py --paths 500 --templates-ratio 0.7 --lookups 2000 --output bench-paths.json
+
+bench-unmarshal:
+	@PYTHONHASHSEED=0 python tests/benchmarks/bench_unmarshal.py --items 2000 --repeats 7 --warmup 2 --seed 1 --output bench-unmarshal.json

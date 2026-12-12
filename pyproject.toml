@@ -64,14 +64,14 @@ django = {version = ">=4.0", optional = true}
 falcon = {version = ">=4.0", optional = true}
 flask = {version = ">=2.0", optional = true}
 aiohttp = {version = ">=3.0", optional = true}
-starlette = {version = ">=0.40.0,<1.1.0", optional = true}
+starlette = {version = ">=0.40.0,<1.4.0", optional = true}
 isodate = "*"
 more-itertools = "*"
-openapi-schema-validator = ">=0.7.0,<0.9.0"
-openapi-spec-validator = "^0.8.0"
+openapi-schema-validator = "^0.9.0"
+openapi-spec-validator = "^0.9.0"
 requests = {version = "*", optional = true}
 werkzeug = ">=2.1.0"
-jsonschema-path = "^0.4.5"
+jsonschema-path = "^0.5.0"
 jsonschema = "^4.23.0"
 multidict = {version = "^6.0.4", optional = true}
 aioitertools = {version = ">=0.11,<0.14", optional = true}
@@ -101,8 +101,11 @@ responses = "*"
 strict-rfc3339 = "^0.7"
 webob = "*"
 mypy = "^1.2"
+# for starlette 0.x testclient
 httpx = ">=0.24,<0.29"
-deptry = ">=0.11,<0.25"
+# for starlette 1.x testclient
+httpx2 = "^2.0.0"
+deptry = ">=0.11,<0.26"
 pytest-aiohttp = "^1.1.0"
 pyflakes = "^3.1.0"
 tbump = "^6.11.0"
@@ -111,8 +114,9 @@ ipykernel = "^7.2.0"
 [tool.poetry.group.docs.dependencies]
 mkdocs = "^1.6.1"
 mkdocstrings = {extras = ["python"], version = ">=0.26.1,<1.1.0"}
+mkdocstrings-python = ">=2.0.0,<3.0.0"
 mkdocs-material = "^9.5.34"
-griffe-typingdoc = ">=0.2.7,<0.3.0"
+griffe-typingdoc = ">=0.2.7,<0.4.0"
 
 [tool.pytest.ini_options]
 addopts = """
@@ -194,7 +198,7 @@ allowlist_externals = ["poetry"]
 labels = ["contrib"]
 commands_pre = [
     ["python", "-c", "import os,subprocess; extra=os.environ.get('POETRY_EXTRA',''); cmd=['poetry','install','--with','dev','--without','docs','--no-interaction']; extra and cmd.extend(['--extras', extra]); env=dict(os.environ); env['POETRY_VIRTUALENVS_CREATE']='false'; env['POETRY_CACHE_DIR']='.tox/.poetry-cache/' + os.environ.get('TOX_ENV_NAME', 'default'); subprocess.check_call(cmd, env=env)"],
-    ["python", "-c", "import os,subprocess,sys; pkg=os.environ['CONTRIB_PACKAGE']; spec=os.environ.get('CONTRIB_SPEC',''); target=f'{pkg}{spec}'; label=target if spec else 'from-lock'; print(f'framework target: {label}'); spec and subprocess.check_call([sys.executable,'-m','pip','install','--upgrade','--force-reinstall','--no-cache-dir',target])"],
+    ["python", "-c", "import os,subprocess,sys; pkg=os.environ['CONTRIB_PACKAGE']; spec=os.environ.get('CONTRIB_SPEC',''); target=f'{pkg}{spec}'; extra=os.environ.get('CONTRIB_EXTRA_SPECS','').split(); label=' '.join([target,*extra]) if spec else 'from-lock'; print(f'framework target: {label}'); spec and subprocess.check_call([sys.executable,'-m','pip','install','--upgrade','--upgrade-strategy','only-if-needed','--no-cache-dir',target,*extra])"],
     ["python", "-m", "pip", "check"],
     ["python", "-c", "import importlib, os; name=os.environ['CONTRIB_PACKAGE']; mod=importlib.import_module(name); print(name, getattr(mod, '__version__', 'unknown'))"],
 ]
@@ -209,7 +213,7 @@ set_env = { POETRY_EXTRA = "aiohttp", CONTRIB_PACKAGE = "aiohttp", CONTRIB_SPEC 
 set_env = { POETRY_EXTRA = "aiohttp", CONTRIB_PACKAGE = "aiohttp", CONTRIB_SPEC = ">=3.11,<4.0", CONTRIB_PATHS = "tests/integration/contrib/aiohttp tests/unit/contrib/aiohttp" }
 
 [tool.tox.env."contrib-django-4x"]
-set_env = { POETRY_EXTRA = "django", CONTRIB_PACKAGE = "django", CONTRIB_SPEC = ">=4.0,<5.0", CONTRIB_PATHS = "tests/integration/contrib/django tests/unit/contrib/django" }
+set_env = { POETRY_EXTRA = "django", CONTRIB_PACKAGE = "django", CONTRIB_SPEC = ">=4.0,<5.0", CONTRIB_EXTRA_SPECS = "djangorestframework<3.18", CONTRIB_PATHS = "tests/integration/contrib/django tests/unit/contrib/django" }
 
 [tool.tox.env."contrib-django-5x"]
 set_env = { POETRY_EXTRA = "django", CONTRIB_PACKAGE = "django", CONTRIB_SPEC = ">=5.0,<6.0", CONTRIB_PATHS = "tests/integration/contrib/django tests/unit/contrib/django" }
