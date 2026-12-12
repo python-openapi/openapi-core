@@ -92,8 +92,9 @@ class TestParameterStyleDeserializer:
         param = SchemaPath.from_dict(spec)
         deserializer = deserializer_factory(param)
 
-        with pytest.raises(KeyError):
+        with pytest.raises(KeyError) as raised:
             deserializer.deserialize(location)
+        assert raised.value.args == (name,)
 
     @pytest.mark.parametrize(
         "location_name,style,explode,schema_type,location",
@@ -493,6 +494,16 @@ class TestParameterStyleDeserializer:
             ),
             ("filter", {"filter": "all", "filter[id]": "1"}, {"id": "1"}),
             ("filter+", {"filter+[id]": "1"}, {"id": "1"}),
+            (
+                "filter",
+                {
+                    "filter[id]": "1",
+                    "filter[id]extra": "2",
+                    "filter[id][nested]": "3",
+                    "filter[]": "4",
+                },
+                {"id": "1"},
+            ),
         ],
     )
     def test_deep_object_valid(
