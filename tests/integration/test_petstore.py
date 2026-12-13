@@ -71,15 +71,18 @@ class TestPetstore:
         return str(api_key_bytes_enc, "utf8")
 
     @pytest.fixture(scope="module")
-    def spec_dict(self, v30_petstore_content):
+    @classmethod
+    def spec_dict(cls, v30_petstore_content):
         return v30_petstore_content
 
     @pytest.fixture(scope="module")
-    def spec(self, v30_petstore_spec):
+    @classmethod
+    def spec(cls, v30_petstore_spec):
         return v30_petstore_spec
 
     @pytest.fixture(scope="module")
-    def response_unmarshaller(self, spec):
+    @classmethod
+    def response_unmarshaller(cls, spec):
         return V30ResponseUnmarshaller(spec)
 
     def test_get_pets(self, spec):

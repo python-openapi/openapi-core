@@ -34,15 +34,18 @@ class TestRequestUnmarshaller:
         return str(api_key_bytes_enc, "utf8")
 
     @pytest.fixture(scope="session")
-    def spec_dict(self, v30_petstore_content):
+    @classmethod
+    def spec_dict(cls, v30_petstore_content):
         return v30_petstore_content
 
     @pytest.fixture(scope="session")
-    def spec(self, v30_petstore_spec):
+    @classmethod
+    def spec(cls, v30_petstore_spec):
         return v30_petstore_spec
 
     @pytest.fixture(scope="session")
-    def request_unmarshaller(self, spec):
+    @classmethod
+    def request_unmarshaller(cls, spec):
         return V30RequestUnmarshaller(spec)
 
     def test_request_server_error(self, request_unmarshaller):

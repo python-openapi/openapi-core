@@ -9,7 +9,8 @@ from openapi_core.datatypes import RequestParameters
 
 class BaseTestDjango:
     @pytest.fixture(autouse=True, scope="module")
-    def django_settings(self):
+    @classmethod
+    def django_settings(cls):
         import django
         from django.conf import settings
         from django.contrib import admin

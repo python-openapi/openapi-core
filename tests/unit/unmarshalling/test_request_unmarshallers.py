@@ -26,7 +26,8 @@ class Colors(enum.Enum):
 class TestRequestUnmarshaller:
 
     @pytest.fixture(scope="session")
-    def spec_dict(self):
+    @classmethod
+    def spec_dict(cls):
         return {
             "openapi": "3.1.0",
             "info": {
@@ -91,7 +92,8 @@ class TestRequestUnmarshaller:
         }
 
     @pytest.fixture(scope="session")
-    def spec(self, spec_dict):
+    @classmethod
+    def spec(cls, spec_dict):
         return SchemaPath.from_dict(spec_dict)
 
     @pytest.mark.parametrize(

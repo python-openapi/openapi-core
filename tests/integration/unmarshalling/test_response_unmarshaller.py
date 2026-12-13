@@ -27,15 +27,18 @@ class TestResponseUnmarshaller:
     host_url = "http://petstore.swagger.io"
 
     @pytest.fixture(scope="session")
-    def spec_dict(self, v30_petstore_content):
+    @classmethod
+    def spec_dict(cls, v30_petstore_content):
         return v30_petstore_content
 
     @pytest.fixture(scope="session")
-    def spec(self, v30_petstore_spec):
+    @classmethod
+    def spec(cls, v30_petstore_spec):
         return v30_petstore_spec
 
     @pytest.fixture(scope="session")
-    def response_unmarshaller(self, spec):
+    @classmethod
+    def response_unmarshaller(cls, spec):
         return V30ResponseUnmarshaller(spec)
 
     def test_invalid_server(self, response_unmarshaller):
