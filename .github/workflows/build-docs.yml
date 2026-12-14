@@ -22,7 +22,7 @@ jobs:
         run: python -c "import sys; print(f\"version={'-'.join(str(v) for v in sys.version_info)}\")" >> "$GITHUB_OUTPUT"
 
       - name: Set up poetry
-        uses: Gr1N/setup-poetry@v9
+        uses: Gr1N/setup-poetry@v10
         with:
           poetry-version: "2.3.1"
 
