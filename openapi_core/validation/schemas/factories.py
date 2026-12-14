@@ -43,6 +43,9 @@ class SchemaValidatorsFactory:
     ) -> FormatChecker:
         format_checker: FormatChecker
         if format_validators is None:
+            if extra_format_validators is None:
+                # Nothing is added to it, so the shared checker needs no copy.
+                return self.format_checker
             format_checker = deepcopy(cast(FormatChecker, self.format_checker))
         else:
             format_checker = FormatChecker([])
