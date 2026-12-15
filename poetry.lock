@@ -4379,4 +4379,4 @@ werkzeug = []
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10.0"
-content-hash = "c42f4cf3ff486a7f139e81dc27214d12229eb943bb87f0de4f59e0ff9b8f8873"
+content-hash = "fdf43c794fc408c4f30698833b5e01a7b7ca6aa6a956b94bbc0cebad97d2d01d"
