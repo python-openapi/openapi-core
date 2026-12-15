@@ -1,5 +1,7 @@
 from copy import deepcopy
 from functools import lru_cache
+from types import BuiltinFunctionType
+from types import FunctionType
 from typing import Any
 from typing import Optional
 from typing import cast
@@ -43,7 +45,22 @@ class SchemaValidatorsFactory:
     ) -> FormatChecker:
         format_checker: FormatChecker
         if format_validators is None:
-            format_checker = deepcopy(cast(FormatChecker, self.format_checker))
+            base_checker = cast(FormatChecker, self.format_checker)
+            if (
+                extra_format_validators is None
+                and type(base_checker) is FormatChecker
+                and vars(base_checker).keys() == {"checkers"}
+                and all(
+                    type(check) in (FunctionType, BuiltinFunctionType)
+                    for check, _ in base_checker.checkers.values()
+                )
+            ):
+                # Each validator needs its own registry. Deepcopy already
+                # shares plain functions and their exception classes.
+                format_checker = FormatChecker([])
+                format_checker.checkers.update(base_checker.checkers)
+                return format_checker
+            format_checker = deepcopy(base_checker)
         else:
             format_checker = FormatChecker([])
             format_checker = self._add_validators(
