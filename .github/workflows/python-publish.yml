@@ -24,7 +24,7 @@ jobs:
           python-version: '3.x'
 
       - name: Set up poetry
-        uses: Gr1N/setup-poetry@v9
+        uses: Gr1N/setup-poetry@v10
         with:
           poetry-version: "2.3.1"
 
