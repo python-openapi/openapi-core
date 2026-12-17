@@ -8,8 +8,10 @@ from openapi_core.schema.protocols import SuportsGetAll
 from openapi_core.schema.protocols import SuportsGetList
 
 
-def split(value: str, separator: str = ",", step: int = 1) -> List[str]:
-    parts = value.split(separator)
+def split(
+    value: str, separator: str = ",", step: int = 1, maxsplit: int = -1
+) -> List[str]:
+    parts = value.split(separator, maxsplit)
 
     if step == 1:
         return parts
@@ -73,7 +75,7 @@ def matrix_loads(
             value = location[f";{name}*"]
             return dict(
                 map(
-                    partial(split, separator="="),
+                    partial(split, separator="=", maxsplit=1),
                     split(value[1:], separator=";"),
                 )
             )
@@ -110,7 +112,7 @@ def label_loads(
         if schema_type == "object":
             return dict(
                 map(
-                    partial(split, separator="="),
+                    partial(split, separator="=", maxsplit=1),
                     split(value[1:], separator="."),
                 )
             )
@@ -145,7 +147,10 @@ def form_loads(
     # R=100&G=200&B=150
     elif explode_type == (True, "object"):
         return dict(
-            map(partial(split, separator="="), split(value, separator="&"))
+            map(
+                partial(split, separator="=", maxsplit=1),
+                split(value, separator="&"),
+            )
         )
 
     # color=blue
@@ -171,7 +176,10 @@ def simple_loads(
     # R=100,G=200,B=150
     elif explode_type == (True, "object"):
         return dict(
-            map(partial(split, separator="="), split(value, separator=","))
+            map(
+                partial(split, separator="=", maxsplit=1),
+                split(value, separator=","),
+            )
         )
 
     # blue

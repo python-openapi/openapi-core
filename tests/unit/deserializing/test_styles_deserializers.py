@@ -168,6 +168,15 @@ class TestParameterStyleDeserializer:
                     "B": "150",
                 },
             ),
+            (
+                True,
+                "object",
+                {";param*": ";R=a=b=c;G=d=e"},
+                {
+                    "R": "a=b=c",
+                    "G": "d=e",
+                },
+            ),
         ],
     )
     def test_matrix_valid(
@@ -225,6 +234,15 @@ class TestParameterStyleDeserializer:
                     "R": "100",
                     "G": "200",
                     "B": "150",
+                },
+            ),
+            (
+                True,
+                "object",
+                {".param*": ".R=a=b=c.G=d=e"},
+                {
+                    "R": "a=b=c",
+                    "G": "d=e",
                 },
             ),
         ],
@@ -289,6 +307,15 @@ class TestParameterStyleDeserializer:
                     "B": "150",
                 },
             ),
+            (
+                True,
+                "object",
+                {"param": "R=a=b=c&G=d=e"},
+                {
+                    "R": "a=b=c",
+                    "G": "d=e",
+                },
+            ),
         ],
     )
     def test_form_valid(
@@ -342,6 +369,15 @@ class TestParameterStyleDeserializer:
                     "R": "100",
                     "G": "200",
                     "B": "150",
+                },
+            ),
+            (
+                True,
+                "object",
+                "R=a=b=c,G=d=e",
+                {
+                    "R": "a=b=c",
+                    "G": "d=e",
                 },
             ),
         ],
