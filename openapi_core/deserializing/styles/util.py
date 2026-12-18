@@ -209,14 +209,12 @@ def deep_object_loads(
     if explode_type != (True, "object"):
         raise ValueError("not available")
 
-    keys_str = " ".join(location.keys())
-    if not re.search(rf"{name}\[\w+\]", keys_str):
-        raise KeyError(name)
-
+    pattern = re.compile(rf"{re.escape(name)}\[([^\[\]]+)\]")
     values = {}
     for key, value in location.items():
-        # Split the key from the brackets.
-        key_split = re.split(pattern=r"\[|\]", string=key)
-        if key_split[0] == name:
-            values[key_split[1]] = value
+        match = pattern.fullmatch(key)
+        if match:
+            values[match[1]] = value
+    if not values:
+        raise KeyError(name)
     return values

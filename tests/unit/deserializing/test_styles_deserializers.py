@@ -66,6 +66,7 @@ class TestParameterStyleDeserializer:
             ("query", "matrix", False, "object", {";param": "invalid"}),
             ("query", "matrix", True, "string", {";param*": "invalid"}),
             ("query", "deepObject", True, "object", {"param": "invalid"}),
+            ("query", "deepObject", True, "object", {"otherparam[id]": "1"}),
             ("query", "form", True, "array", {}),
         ],
     )
@@ -91,8 +92,9 @@ class TestParameterStyleDeserializer:
         param = SchemaPath.from_dict(spec)
         deserializer = deserializer_factory(param)
 
-        with pytest.raises(KeyError):
+        with pytest.raises(KeyError) as raised:
             deserializer.deserialize(location)
+        assert raised.value.args == (name,)
 
     @pytest.mark.parametrize(
         "location_name,style,explode,schema_type,location",
@@ -472,8 +474,41 @@ class TestParameterStyleDeserializer:
 
         assert result == expected
 
-    def test_deep_object_valid(self, deserializer_factory):
-        name = "param"
+    @pytest.mark.parametrize(
+        "name,location,expected",
+        [
+            (
+                "param",
+                {
+                    "param[R]": "100",
+                    "param[G]": "200",
+                    "param[B]": "150",
+                    "other[0]": "value",
+                },
+                {"R": "100", "G": "200", "B": "150"},
+            ),
+            (
+                "filter",
+                {"filter[created-at]": "today"},
+                {"created-at": "today"},
+            ),
+            ("filter", {"filter": "all", "filter[id]": "1"}, {"id": "1"}),
+            ("filter+", {"filter+[id]": "1"}, {"id": "1"}),
+            (
+                "filter",
+                {
+                    "filter[id]": "1",
+                    "filter[id]extra": "2",
+                    "filter[id][nested]": "3",
+                    "filter[]": "4",
+                },
+                {"id": "1"},
+            ),
+        ],
+    )
+    def test_deep_object_valid(
+        self, deserializer_factory, name, location, expected
+    ):
         spec = {
             "name": name,
             "in": "query",
@@ -485,17 +520,7 @@ class TestParameterStyleDeserializer:
         }
         param = SchemaPath.from_dict(spec)
         deserializer = deserializer_factory(param)
-        location = {
-            "param[R]": "100",
-            "param[G]": "200",
-            "param[B]": "150",
-            "other[0]": "value",
-        }
 
         result = deserializer.deserialize(location)
 
-        assert result == {
-            "R": "100",
-            "G": "200",
-            "B": "150",
-        }
+        assert result == expected
