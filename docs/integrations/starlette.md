@@ -1,10 +1,10 @@
 # Starlette
 
-This section describes integration with the [Starlette](https://www.starlette.io) ASGI framework. The integration supports Starlette versions 0.4x, 0.5x, and 1.x.
+This section describes integration with the [Starlette](https://starlette.dev/) ASGI framework. The integration supports Starlette versions 0.4x, 0.5x, and 1.x.
 
 ## Middleware
 
-Starlette can be integrated using [middleware](https://www.starlette.io/middleware/) to apply OpenAPI validation to your entire application.
+Starlette can be integrated using [middleware](https://starlette.dev/middleware/) to apply OpenAPI validation to your entire application.
 
 Add `StarletteOpenAPIMiddleware` with the OpenAPI object to your `middleware` list.
 
