@@ -19,9 +19,6 @@ from openapi_core.unmarshalling.schemas import (
 from openapi_core.unmarshalling.schemas import (
     oas31_schema_unmarshallers_factory,
 )
-from openapi_core.unmarshalling.schemas.exceptions import (
-    FormatterNotFoundError,
-)
 from openapi_core.validation.schemas.exceptions import InvalidSchemaValue
 
 
@@ -50,12 +47,12 @@ class BaseTestOASSchemaUnmarshallersFactoryCall:
             "format": custom_format,
         }
         schema = SchemaPath.from_dict(schema_dict)
+        value = "test"
 
-        with pytest.raises(
-            FormatterNotFoundError,
-            match="Formatter not found for custom format",
-        ):
-            unmarshallers_factory.create(spec, schema)
+        unmarshaller = unmarshallers_factory.create(spec, schema)
+        result = unmarshaller.unmarshal(value)
+
+        assert result == value
 
     @pytest.mark.parametrize(
         "value",
@@ -2032,8 +2029,10 @@ class TestOAS31SchemaUnmarshallersFactory(
         }
         schema = SchemaPath.from_dict(schema_dict)
 
-        with pytest.raises(FormatterNotFoundError):
-            unmarshallers_factory.create(spec, schema)
+        unmarshaller = unmarshallers_factory.create(spec, schema)
+
+        assert format not in unmarshaller.schema_validator
+        assert format not in unmarshaller.formats_unmarshaller
 
     @pytest.mark.parametrize(
         "type,value",

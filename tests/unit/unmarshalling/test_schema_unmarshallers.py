@@ -5,9 +5,6 @@ from jsonschema_path import SchemaPath
 from openapi_schema_validator import OAS30WriteValidator
 
 from openapi_core.unmarshalling.schemas import oas30_types_unmarshaller
-from openapi_core.unmarshalling.schemas.exceptions import (
-    FormatterNotFoundError,
-)
 from openapi_core.unmarshalling.schemas.factories import (
     SchemaUnmarshallersFactory,
 )
@@ -65,23 +62,26 @@ class TestOAS30SchemaUnmarshallerFactoryCreate:
             "format": unknown_format,
         }
         spec = SchemaPath.from_dict(schema)
+        value = "x"
 
-        with pytest.raises(FormatterNotFoundError):
-            unmarshaller_factory(spec)
+        unmarshaller = unmarshaller_factory(spec)
+        result = unmarshaller.unmarshal(value)
 
-    def test_string_format_invalid_value(self, unmarshaller_factory):
-        custom_format = "custom"
+        assert result == value
+
+    def test_string_format_unknown_type_still_validated(
+        self, unmarshaller_factory
+    ):
+        unknown_format = "unknown"
         schema = {
             "type": "string",
-            "format": custom_format,
+            "format": unknown_format,
         }
         spec = SchemaPath.from_dict(schema)
 
-        with pytest.raises(
-            FormatterNotFoundError,
-            match="Formatter not found for custom format",
-        ):
-            unmarshaller_factory(spec)
+        unmarshaller = unmarshaller_factory(spec)
+        with pytest.raises(InvalidSchemaValue):
+            unmarshaller.unmarshal(10)
 
 
 class TestOAS30SchemaUnmarshallerUnmarshal:
@@ -202,13 +202,6 @@ class TestOAS30SchemaUnmarshallerUnmarshal:
 
         assert result == value
 
-    @pytest.mark.xfail(
-        reason=(
-            "Not registered format raises FormatterNotFoundError"
-            "See https://github.com/python-openapi/openapi-core/issues/515"
-        ),
-        strict=True,
-    )
     def test_schema_format_validator_format_invalid(
         self, schema_unmarshaller_factory, unmarshaller_factory
     ):

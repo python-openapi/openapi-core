@@ -6,9 +6,6 @@ from jsonschema_path import SchemaPath
 from openapi_core.unmarshalling.schemas.datatypes import (
     FormatUnmarshallersDict,
 )
-from openapi_core.unmarshalling.schemas.exceptions import (
-    FormatterNotFoundError,
-)
 from openapi_core.unmarshalling.schemas.unmarshallers import (
     FormatsUnmarshaller,
 )
@@ -60,21 +57,10 @@ class SchemaUnmarshallersFactory:
             enforce_properties_required=enforce_properties_required,
         )
 
-        schema_format = (schema / "format").read_str(None)
-
         formats_unmarshaller = FormatsUnmarshaller(
             format_unmarshallers or self.format_unmarshallers,
             extra_format_unmarshallers,
         )
-
-        # FIXME: don;t raise exception on unknown format
-        # See https://github.com/python-openapi/openapi-core/issues/515
-        if (
-            schema_format
-            and schema_format not in schema_validator
-            and schema_format not in formats_unmarshaller
-        ):
-            raise FormatterNotFoundError(schema_format)
 
         return SchemaUnmarshaller(
             schema,
