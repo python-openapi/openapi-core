@@ -152,3 +152,67 @@ class TestSchemaCaster:
         # "2" -> int(2) -> float(2.0)
         assert result == 2.0
         assert type(result) is float
+
+    @pytest.mark.parametrize(
+        "schema_type,value,expected",
+        [
+            ("integer", "2", 2),
+            ("number", "3.14", 3.14),
+            ("boolean", "false", False),
+            ("string", "2", "2"),
+        ],
+    )
+    def test_object_additional_properties(
+        self, caster_factory, schema_type, value, expected
+    ):
+        spec = {
+            "type": "object",
+            "properties": {"declared": {"type": "integer"}},
+            "additionalProperties": {"type": schema_type},
+        }
+        schema = SchemaPath.from_dict(spec)
+
+        result = caster_factory(schema).cast(
+            {"declared": "1", "additional": value}
+        )
+
+        assert result == {"declared": 1, "additional": expected}
+        assert type(result["additional"]) is type(expected)
+
+    def test_object_additional_properties_invalid_value(self, caster_factory):
+        spec = {
+            "type": "object",
+            "additionalProperties": {"type": "integer"},
+        }
+        schema = SchemaPath.from_dict(spec)
+
+        with pytest.raises(CastError):
+            caster_factory(schema).cast({"additional": "test"})
+
+    @pytest.mark.parametrize("additional_properties", [True, False, {}])
+    def test_object_additional_properties_untyped(
+        self, caster_factory, additional_properties
+    ):
+        spec = {
+            "type": "object",
+            "additionalProperties": additional_properties,
+        }
+        schema = SchemaPath.from_dict(spec)
+
+        result = caster_factory(schema).cast({"additional": "2"})
+
+        assert result == {"additional": "2"}
+
+    def test_object_pattern_properties_are_not_additional(
+        self, caster_factory
+    ):
+        spec = {
+            "type": "object",
+            "patternProperties": {"^s_": {"type": "string"}},
+            "additionalProperties": {"type": "integer"},
+        }
+        schema = SchemaPath.from_dict(spec)
+
+        result = caster_factory(schema).cast({"s_name": "test", "count": "2"})
+
+        assert result == {"s_name": "test", "count": 2}
