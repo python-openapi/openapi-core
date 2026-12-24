@@ -1,3 +1,4 @@
+import re
 from typing import Any
 from typing import Generic
 from typing import Iterable
@@ -153,7 +154,8 @@ class ObjectCaster(PrimitiveCaster):
             )
             value.update(all_of_properties)
 
-        for prop_name, prop_schema in get_properties(self.schema).items():
+        properties = get_properties(self.schema)
+        for prop_name, prop_schema in properties.items():
             try:
                 prop_value = value[prop_name]
             except KeyError:
@@ -178,8 +180,14 @@ class ObjectCaster(PrimitiveCaster):
             additional_prop_caster = self.schema_caster.evolve(
                 additional_prop_schema
             )
+            pattern_properties = self.schema.get(
+                "patternProperties", SchemaPath.from_dict({})
+            )
+            patterns = [str(pattern) for pattern in pattern_properties.keys()]
             for prop_name, prop_value in value.items():
-                if prop_name in value:
+                if prop_name in properties or any(
+                    re.search(pattern, prop_name) for pattern in patterns
+                ):
                     continue
                 value[prop_name] = additional_prop_caster.cast(prop_value)
 

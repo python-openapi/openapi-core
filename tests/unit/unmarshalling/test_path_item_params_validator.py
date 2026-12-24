@@ -176,6 +176,38 @@ class TestPathItemParamsValidator:
         assert result.parameters.query["paramObj"].count == 2
         assert result.parameters.query["paramObj"].name == "John"
 
+    def test_request_object_deep_object_additional_properties(
+        self, spec, spec_dict
+    ):
+        # override path parameter on operation
+        spec_dict["paths"]["/resource"]["parameters"] = [
+            {
+                # full valid parameter object required
+                "name": "paramObj",
+                "in": "query",
+                "required": True,
+                "schema": {
+                    "type": "object",
+                    "additionalProperties": {"type": "integer"},
+                },
+                "explode": True,
+                "style": "deepObject",
+            }
+        ]
+
+        request = MockRequest(
+            "http://example.com",
+            "get",
+            "/resource",
+            args={"paramObj[count]": "2"},
+        )
+        result = unmarshal_request(
+            request, spec, base_url="http://example.com"
+        )
+
+        assert result.errors == []
+        assert result.parameters.query["paramObj"] == {"count": 2}
+
     def test_request_override_param_uniqueness_parameters_validator(
         self, spec, spec_dict
     ):
