@@ -804,3 +804,138 @@ class TestTemplateConcretePaths(BaseTestSpecServer, BaseTestSimpleServer):
             path_result,
             server_result,
         )
+
+
+class TestServerOverride:
+    spec_server_url = "http://spec.swagger.io"
+    path_server_url = "http://path.swagger.io"
+    operation_server_url = "http://operation.swagger.io"
+    path_name = "/resource"
+
+    @pytest.fixture
+    def spec(self):
+        return SchemaPath.from_dict(
+            {
+                "info": {
+                    "title": "Test schema",
+                    "version": "1.0",
+                },
+                "servers": [
+                    {"url": self.spec_server_url},
+                ],
+                "paths": {
+                    self.path_name: {
+                        "servers": [
+                            {"url": self.path_server_url},
+                        ],
+                        "get": {
+                            "servers": [
+                                {"url": self.operation_server_url},
+                            ],
+                            "responses": {},
+                        },
+                        "post": {
+                            "responses": {},
+                        },
+                    },
+                },
+            }
+        )
+
+    @pytest.fixture
+    def finder(self, spec):
+        return APICallPathFinder(spec)
+
+    def test_operation_overrides_path_and_spec(self, finder, spec):
+        full_url = f"{self.operation_server_url}{self.path_name}"
+
+        result = finder.find("get", full_url)
+
+        path = spec / "paths" / self.path_name
+        operation = path / "get"
+        server = operation / "servers" / 0
+        assert result == (
+            path,
+            operation,
+            server,
+            TemplateResult(self.path_name, {}),
+            TemplateResult(self.operation_server_url, {}),
+        )
+
+    @pytest.mark.parametrize(
+        "server_url",
+        [path_server_url, spec_server_url],
+    )
+    def test_operation_override_rejects_parent_servers(
+        self, finder, server_url
+    ):
+        full_url = f"{server_url}{self.path_name}"
+
+        with pytest.raises(ServerNotFound):
+            finder.find("get", full_url)
+
+    def test_path_overrides_spec_without_operation_servers(self, finder, spec):
+        full_url = f"{self.path_server_url}{self.path_name}"
+
+        result = finder.find("post", full_url)
+
+        path = spec / "paths" / self.path_name
+        operation = path / "post"
+        server = path / "servers" / 0
+        assert result == (
+            path,
+            operation,
+            server,
+            TemplateResult(self.path_name, {}),
+            TemplateResult(self.path_server_url, {}),
+        )
+
+    def test_path_override_rejects_spec_server(self, finder):
+        full_url = f"{self.spec_server_url}{self.path_name}"
+
+        with pytest.raises(ServerNotFound):
+            finder.find("post", full_url)
+
+    def test_operation_variable_server_overrides_path_server(self):
+        path_server_url = "http://path.swagger.io/{version}"
+        op_server_url = "http://operation.swagger.io/{version}"
+        spec = SchemaPath.from_dict(
+            {
+                "info": {
+                    "title": "Test schema",
+                    "version": "1.0",
+                },
+                "paths": {
+                    self.path_name: {
+                        "servers": [
+                            {"url": path_server_url},
+                        ],
+                        "get": {
+                            "servers": [
+                                {"url": op_server_url},
+                            ],
+                            "responses": {},
+                        },
+                    },
+                },
+            }
+        )
+        finder = APICallPathFinder(spec)
+
+        result = finder.find(
+            "get", f"http://operation.swagger.io/v2{self.path_name}"
+        )
+
+        path = spec / "paths" / self.path_name
+        operation = path / "get"
+        server = operation / "servers" / 0
+        assert result == (
+            path,
+            operation,
+            server,
+            TemplateResult(self.path_name, {}),
+            TemplateResult(op_server_url, {"version": "v2"}),
+        )
+
+        with pytest.raises(ServerNotFound):
+            finder.find("get", f"http://path.swagger.io/v2{self.path_name}")
