@@ -7,6 +7,7 @@ from openapi_core import V30RequestValidator
 from openapi_core.templating.media_types.exceptions import MediaTypeNotFound
 from openapi_core.templating.paths.exceptions import OperationNotFound
 from openapi_core.templating.paths.exceptions import PathNotFound
+from openapi_core.templating.paths.exceptions import ServerNotFound
 from openapi_core.templating.security.exceptions import SecurityNotFound
 from openapi_core.testing import MockRequest
 from openapi_core.validation.request.exceptions import MissingRequiredParameter
@@ -244,3 +245,48 @@ class TestRequestValidator:
         result = spec.validate_request(request)
 
         assert result is None
+
+    def test_operation_servers_override_path_servers(self):
+        spec = OpenAPI.from_dict(
+            {
+                "openapi": "3.1.0",
+                "info": {"version": "0", "title": "test"},
+                "servers": [{"url": "http://root.example.com"}],
+                "paths": {
+                    "/test": {
+                        "servers": [{"url": "http://path.example.com"}],
+                        "get": {
+                            "servers": [
+                                {"url": "http://operation.example.com"}
+                            ],
+                            "responses": {"200": {"description": ""}},
+                        },
+                        "post": {
+                            "responses": {"200": {"description": ""}},
+                        },
+                    }
+                },
+            }
+        )
+
+        op_request = MockRequest(
+            "http://operation.example.com", "get", "/test"
+        )
+        assert spec.validate_request(op_request) is None
+
+        path_get_request = MockRequest(
+            "http://path.example.com", "get", "/test"
+        )
+        with pytest.raises(ServerNotFound):
+            spec.validate_request(path_get_request)
+
+        path_post_request = MockRequest(
+            "http://path.example.com", "post", "/test"
+        )
+        assert spec.validate_request(path_post_request) is None
+
+        root_post_request = MockRequest(
+            "http://root.example.com", "post", "/test"
+        )
+        with pytest.raises(ServerNotFound):
+            spec.validate_request(root_post_request)

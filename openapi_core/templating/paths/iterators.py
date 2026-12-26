@@ -134,8 +134,8 @@ class TemplateServersIterator:
     ) -> Iterator[PathOperationServer]:
         for path, operation, path_result in operations_iter:
             servers = (
-                path.get("servers", None)
-                or operation.get("servers", None)
+                operation.get("servers", None)
+                or path.get("servers", None)
                 or spec.get("servers", None)
             )
             if not servers:
