@@ -385,6 +385,16 @@ class TestParameterStyleDeserializer:
                     "B": "150",
                 },
             ),
+            ("array", "blue black brown", ["blue", "black", "brown"]),
+            (
+                "object",
+                "R 100 G 200 B 150",
+                {
+                    "R": "100",
+                    "G": "200",
+                    "B": "150",
+                },
+            ),
         ],
     )
     def test_space_delimited_valid(

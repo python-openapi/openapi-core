@@ -184,8 +184,10 @@ def space_delimited_loads(
     schema_type: str | list[str],
     location: Mapping[str, Any],
 ) -> Any:
+    # web frameworks hand over query parameters already percent-decoded
+    value = location[name].replace("%20", " ")
     return delimited_loads(
-        explode, name, schema_type, location, delimiter="%20"
+        explode, name, schema_type, {name: value}, delimiter=" "
     )
 
 
