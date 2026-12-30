@@ -61,10 +61,10 @@ class TestParameterStyleDeserializer:
     @pytest.mark.parametrize(
         "location_name,style,explode,schema_type,location",
         [
-            ("query", "matrix", False, "string", {";param": "invalid"}),
-            ("query", "matrix", False, "array", {";param": "invalid"}),
-            ("query", "matrix", False, "object", {";param": "invalid"}),
-            ("query", "matrix", True, "string", {";param*": "invalid"}),
+            ("query", "matrix", False, "string", {"param": "invalid"}),
+            ("query", "matrix", False, "array", {"param": "invalid"}),
+            ("query", "matrix", False, "object", {"param": "invalid"}),
+            ("query", "matrix", True, "string", {"param": "invalid"}),
             ("query", "deepObject", True, "object", {"param": "invalid"}),
             ("query", "form", True, "array", {}),
         ],
@@ -134,24 +134,24 @@ class TestParameterStyleDeserializer:
     @pytest.mark.parametrize(
         "explode,schema_type,location,expected",
         [
-            (False, "string", {";param": ";param=blue"}, "blue"),
-            (True, "string", {";param*": ";param=blue"}, "blue"),
+            (False, "string", {"param": ";param=blue"}, "blue"),
+            (True, "string", {"param": ";param=blue"}, "blue"),
             (
                 False,
                 "array",
-                {";param": ";param=blue,black,brown"},
+                {"param": ";param=blue,black,brown"},
                 ["blue", "black", "brown"],
             ),
             (
                 True,
                 "array",
-                {";param*": ";param=blue;param=black;param=brown"},
+                {"param": ";param=blue;param=black;param=brown"},
                 ["blue", "black", "brown"],
             ),
             (
                 False,
                 "object",
-                {";param": ";param=R,100,G,200,B,150"},
+                {"param": ";param=R,100,G,200,B,150"},
                 {
                     "R": "100",
                     "G": "200",
@@ -161,7 +161,7 @@ class TestParameterStyleDeserializer:
             (
                 True,
                 "object",
-                {";param*": ";R=100;G=200;B=150"},
+                {"param": ";R=100;G=200;B=150"},
                 {
                     "R": "100",
                     "G": "200",
@@ -193,24 +193,24 @@ class TestParameterStyleDeserializer:
     @pytest.mark.parametrize(
         "explode,schema_type,location,expected",
         [
-            (False, "string", {".param": ".blue"}, "blue"),
-            (True, "string", {".param*": ".blue"}, "blue"),
+            (False, "string", {"param": ".blue"}, "blue"),
+            (True, "string", {"param": ".blue"}, "blue"),
             (
                 False,
                 "array",
-                {".param": ".blue,black,brown"},
+                {"param": ".blue,black,brown"},
                 ["blue", "black", "brown"],
             ),
             (
                 True,
                 "array",
-                {".param*": ".blue.black.brown"},
+                {"param": ".blue.black.brown"},
                 ["blue", "black", "brown"],
             ),
             (
                 False,
                 "object",
-                {".param": ".R,100,G,200,B,150"},
+                {"param": ".R,100,G,200,B,150"},
                 {
                     "R": "100",
                     "G": "200",
@@ -220,7 +220,7 @@ class TestParameterStyleDeserializer:
             (
                 True,
                 "object",
-                {".param*": ".R=100.G=200.B=150"},
+                {"param": ".R=100.G=200.B=150"},
                 {
                     "R": "100",
                     "G": "200",

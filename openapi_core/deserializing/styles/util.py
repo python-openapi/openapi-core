@@ -51,8 +51,11 @@ def matrix_loads(
     schema_type: str | list[str],
     location: Mapping[str, Any],
 ) -> Any:
+    # A path parameter is found under its name, as the template "{color}"
+    # has it; the ";color=" prefix is part of the value.
+    value = location[name]
     if explode == False:
-        m = re.match(rf"^;{name}=(.*)$", location[f";{name}"])
+        m = re.match(rf"^;{name}=(.*)$", value)
         if m is None:
             raise KeyError(name)
         value = m.group(1)
@@ -67,10 +70,9 @@ def matrix_loads(
     else:
         # ;color=blue;color=black;color=brown
         if schema_type == "array":
-            return re.findall(rf";{name}=([^;]*)", location[f";{name}*"])
+            return re.findall(rf";{name}=([^;]*)", value)
         # ;R=100;G=200;B=150
         if schema_type == "object":
-            value = location[f";{name}*"]
             return dict(
                 map(
                     partial(split, separator="="),
@@ -78,7 +80,7 @@ def matrix_loads(
                 )
             )
         # ;color=blue
-        m = re.match(rf"^;{name}=(.*)$", location[f";{name}*"])
+        m = re.match(rf"^;{name}=(.*)$", value)
         if m is None:
             raise KeyError(name)
         value = m.group(1)
@@ -91,8 +93,8 @@ def label_loads(
     schema_type: str | list[str],
     location: Mapping[str, Any],
 ) -> Any:
+    value = location[name]
     if explode == False:
-        value = location[f".{name}"]
         # .blue,black,brown
         if schema_type == "array":
             return split(value[1:])
@@ -102,7 +104,6 @@ def label_loads(
         # .blue
         return value[1:]
     else:
-        value = location[f".{name}*"]
         # .blue.black.brown
         if schema_type == "array":
             return split(value[1:], separator=".")

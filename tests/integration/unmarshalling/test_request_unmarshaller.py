@@ -472,6 +472,76 @@ class TestRequestUnmarshaller:
         assert result.errors == []
         assert result.body == {"tags": []}
 
+    @pytest.mark.parametrize(
+        "style,explode,schema,value,expected",
+        [
+            ("label", False, {"type": "string"}, ".blue", "blue"),
+            (
+                "label",
+                True,
+                {"type": "array", "items": {"type": "string"}},
+                ".blue.black.brown",
+                ["blue", "black", "brown"],
+            ),
+            ("matrix", False, {"type": "string"}, ";color=blue", "blue"),
+            (
+                "matrix",
+                False,
+                {"type": "array", "items": {"type": "string"}},
+                ";color=blue,black,brown",
+                ["blue", "black", "brown"],
+            ),
+            (
+                "matrix",
+                True,
+                {
+                    "type": "object",
+                    "properties": {
+                        "R": {"type": "integer"},
+                        "G": {"type": "integer"},
+                        "B": {"type": "integer"},
+                    },
+                },
+                ";R=100;G=200;B=150",
+                {"R": 100, "G": 200, "B": 150},
+            ),
+        ],
+    )
+    def test_path_parameter_label_and_matrix_style(
+        self, style, explode, schema, value, expected
+    ):
+        from openapi_core import OpenAPI
+
+        spec = OpenAPI.from_dict(
+            {
+                "openapi": "3.0.3",
+                "info": {"version": "0", "title": "test"},
+                "paths": {
+                    "/colors/{color}": {
+                        "get": {
+                            "parameters": [
+                                {
+                                    "name": "color",
+                                    "in": "path",
+                                    "required": True,
+                                    "style": style,
+                                    "explode": explode,
+                                    "schema": schema,
+                                }
+                            ],
+                            "responses": {"200": {"description": ""}},
+                        },
+                    }
+                },
+            }
+        )
+        request = MockRequest("http://localhost", "get", "/colors/" + value)
+
+        result = spec.unmarshal_request(request)
+
+        assert result.errors == []
+        assert result.parameters == Parameters(path={"color": expected})
+
     @pytest.mark.xfail(
         reason=(
             "multipart composed-schema branch selection is not binary-aware"
