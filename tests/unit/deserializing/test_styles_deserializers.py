@@ -1,3 +1,5 @@
+from urllib.parse import unquote
+
 import pytest
 from jsonschema_path import SchemaPath
 from werkzeug.datastructures import ImmutableMultiDict
@@ -386,6 +388,12 @@ class TestParameterStyleDeserializer:
                 },
             ),
             ("array", "blue black brown", ["blue", "black", "brown"]),
+            pytest.param(
+                "array",
+                unquote("blue%2520black"),
+                ["blue", "black"],
+                id="literal-percent-20-keeps-legacy-split",
+            ),
             (
                 "object",
                 "R 100 G 200 B 150",
