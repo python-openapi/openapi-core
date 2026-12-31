@@ -65,3 +65,18 @@ class TestMediaTypes:
 
         with pytest.raises(MediaTypeNotFound):
             finder.find(mimetype)
+
+    @pytest.mark.parametrize(
+        "media_type,parameters",
+        [
+            ("application/json;", {}),
+            ("application/json;;charset=UTF-8", {"charset": "utf-8"}),
+            ('application/json; boundary="a=b"', {"boundary": "a=b"}),
+            ('application/json; profile="a;b"', {"profile": "a;b"}),
+        ],
+    )
+    def test_parameters(self, finder, media_type, parameters):
+        result = finder.find(media_type)
+
+        assert result[0] == "application/json"
+        assert result[1] == parameters
